@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delhi → Goa (2N/3D) · Interactive 360° VR MICE Proposal</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Pannellum 2.5.6 (Open Source 360° Panorama Viewer) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <!-- A-Frame (Open Source WebXR VR Headset Mode) -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: rgba(13, 19, 33, 0.94);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.15);
+      --teal: #2dd4bf;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Left Proposal Sidebar */
+    .sidebar {
+      width: 410px;
+      min-width: 360px;
+      height: 100vh;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.3);
+    }
+
+    .pill.teal {
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--teal);
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    .trip-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .trip-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      padding: 10px 22px 0;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px 11px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* Scrollable Panel Content */
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 20px;
+    }
+
+    .sidebar-content::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Itinerary Scene Cards */
+    .scene-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .scene-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .scene-card.active {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), rgba(45, 212, 191, 0.06));
+      border-color: var(--gold);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .scene-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .day-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .vr-live-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #090d16;
+      display: none;
+    }
+
+    .scene-card.active .vr-live-badge {
+      display: inline-block;
+    }
+
+    .scene-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #fff;
+    }
+
+    .scene-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .highlights-list {
+      list-style: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      display: none;
+    }
+
+    .scene-card.active .highlights-list {
+      display: block;
+    }
+
+    .highlights-list li {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.4;
+    }
+
+    .highlights-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 10px;
+      top: 1px;
+    }
+
+    /* Costing Table */
+    .cost-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .cost-item {
+      font-size: 13px;
+      font-weight: 500;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+    }
+
+    .cost-unit {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cost-amt {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .cost-total-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(45, 212, 191, 0.1));
+      border: 1px solid rgba(245, 185, 66, 0.4);
+    }
+
+    .cost-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .cost-total-row .big {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .cost-per-pax {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* JSON / PDF Pipeline Pane */
+    .pipeline-note {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    pre.json-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 11px;
+      color: #93c5fd;
+      overflow-x: auto;
+      line-height: 1.45;
+      max-height: 460px;
+    }
+
+    /* Sidebar Footer */
+    .sidebar-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5b942, #e69c1e);
+      color: #090d16;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Right VR Stage */
+    .vr-stage {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+      background: #03050a;
+    }
+
+    #panorama {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top Floating HUD over VR */
+    .vr-hud-top {
+      position: absolute;
+      top: 18px;
+      left: 56px;
+      right: 20px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .hud-glass {
+      pointer-events: auto;
+      background: rgba(9, 13, 22, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 11px 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-scene-day {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .hud-scene-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .hud-scene-cap {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hud-controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .hud-btn {
+      background: rgba(9, 13, 22, 0.76);
+      backdrop-filter: blur(12px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .hud-btn.active {
+      background: var(--gold);
+      color: #090d16;
+      border-color: var(--gold);
+    }
+
+    .hud-btn.vr-headset {
+      background: linear-gradient(135deg, #2dd4bf, #0d9488);
+      color: #042f2e;
+      border-color: transparent;
+    }
+
+    /* Bottom Navigation Dock */
+    .vr-hud-bottom {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 7px 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-step {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .dock-step:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dock-step.active {
+      background: var(--gold);
+      color: #090d16;
+    }
+
+    /* Custom Pannellum Hotspots */
+    .custom-hotspot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(245, 185, 66, 0.92);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 6px rgba(245, 185, 66, 0.28), 0 6px 18px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090d16;
+      font-weight: 800;
+      font-size: 15px;
+      transition: transform 0.2s;
+    }
+
+    .custom-hotspot:hover {
+      transform: scale(1.14);
+    }
+
+    .custom-hotspot.portal {
+      background: rgba(45, 212, 191, 0.95);
+      box-shadow: 0 0 0 6px rgba(45, 212, 191, 0.3), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .hotspot-tooltip {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      background: rgba(9, 13, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .hotspot-tooltip strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .custom-hotspot.portal .hotspot-tooltip strong {
+      color: var(--teal);
+    }
+
+    .custom-hotspot:hover .hotspot-tooltip {
+      opacity: 1;
+      visibility: visible;
+      bottom: 48px;
+    }
+
+    /* WebXR A-Frame Overlay */
+    .webxr-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000;
+      display: none;
+    }
+
+    .webxr-overlay.open {
+      display: block;
+    }
+
+    .webxr-close {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 110;
+      background: rgba(9, 13, 22, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Hide Pannellum default clutter */
+    .pnlm-load-box {
+      border-radius: 12px !important;
+      background: rgba(9, 13, 22, 0.85) !important;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        height: 44vh;
+        order: 2;
+      }
+      .vr-stage {
+        height: 56vh;
+        order: 1;
+      }
+      .vr-hud-bottom {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LEFT SIDEBAR: MICE PROPOSAL -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="badge-row">
+        <span class="pill">2N / 3D MICE Proposal</span>
+        <span class="pill teal">360° VR Preview</span>
+      </div>
+      <h1 class="trip-title" id="tripTitle">Delhi → Goa Corporate Offsite</h1>
+      <div class="trip-meta" id="tripMeta"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="itinerary">VR Itinerary</button>
+      <button class="tab-btn" data-tab="costing">Costing (INR)</button>
+      <button class="tab-btn" data-tab="json">LLM JSON</button>
+    </div>
+
+    <div class="sidebar-content">
+      <!-- Itinerary Tab -->
+      <div class="tab-pane active" id="tab-itinerary"></div>
+
+      <!-- Costing Tab -->
+      <div class="tab-pane" id="tab-costing"></div>
+
+      <!-- LLM JSON Tab -->
+      <div class="tab-pane" id="tab-json">
+        <div class="pipeline-note">
+          <strong>PDF → LLM → VR Pipeline:</strong> Aapka LLM client ke PDF brief ko parse karke niche diya gaya structured JSON output deta hai, jisse ye poora proposal aur 360° VR tour automatically render hota hai.
+        </div>
+        <pre class="json-box" id="jsonPreview"></pre>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-primary" id="approveBtn">✓ Approve Proposal</button>
+      <button class="btn btn-ghost" id="guidedTourBtn" title="Auto-play all 4 stops">▶ Auto Tour</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN VIEW: 360° VR STAGE -->
+  <main class="vr-stage">
+    <div id="panorama"></div>
+
+    <!-- Top Floating HUD -->
+    <div class="vr-hud-top">
+      <div class="hud-glass">
+        <div class="hud-scene-day" id="hudDay">Day 1 · 5:30 PM</div>
+        <div class="hud-scene-title" id="hudTitle">Poolside Sunset Sundowner</div>
+        <div class="hud-scene-cap" id="hudCap">150 Delegates · Open-Air Pool Deck</div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="hud-btn active" id="modeToggleBtn" title="Switch between Real 360° DSLR Photos and AI Scenes">📷 Real 360° Photo</button>
+        <button class="hud-btn active" id="autoRotateBtn">⟳ Auto-Pan</button>
+        <button class="hud-btn vr-headset" id="enterWebXRBtn">🥽 VR Headset Mode</button>
+      </div>
+    </div>
+
+    <!-- Bottom Quick Scene Switcher Dock -->
+    <div class="vr-hud-bottom" id="sceneDock"></div>
+  </main>
+
+  <!-- A-FRAME WEBXR FULLSCREEN OVERLAY -->
+  <div class="webxr-overlay" id="webxrOverlay">
+    <button class="webxr-close" id="closeWebXRBtn">← Exit VR Mode</button>
+    <div id="aframeMount" style="width:100%;height:100%;"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="proposal-data.js"></script>
+  <script>
+    const data = window.PROPOSAL_DATA;
+    let viewer = null;
+    let currentSceneId = data.scenes[0].id;
+    let autoRotateEnabled = true;
+    let useRealPhotos = true;
+    let guidedTourTimer = null;
+
+    // Format INR
+    const formatINR = (num) => "₹" + num.toLocaleString("en-IN");
+
+    // Populate Header Meta
+    document.getElementById("tripTitle").textContent = data.meta.tripTitle;
+    document.getElementById("tripMeta").innerHTML = `
+      <span>✈ ${data.meta.route}</span>
+      <span>👥 ${data.meta.pax} Pax</span>
+      <span>🏨 ${data.meta.venue}</span>
+    `;
+
+    // Render Itinerary Cards
+    const itineraryEl = document.getElementById("tab-itinerary");
+    const dockEl = document.getElementById("sceneDock");
+
+    data.scenes.forEach((scene, idx) => {
+      const card = document.createElement("div");
+      card.className = "scene-card" + (idx === 0 ? " active" : "");
+      card.dataset.sceneId = scene.id;
+      card.innerHTML = `
+        <div class="scene-card-top">
+          <span class="day-tag">${scene.dayLabel}</span>
+          <span class="vr-live-badge">● VIEWING IN 360°</span>
+        </div>
+        <h3>${scene.fullTitle}</h3>
+        <p>${scene.subtitle}</p>
+        <ul class="highlights-list">
+          ${scene.highlights.map(h => `<li>${h}</li>`).join("")}
+        </ul>
+      `;
+      card.addEventListener("click", () => switchScene(scene.id));
+      itineraryEl.appendChild(card);
+
+      // Dock Button
+      const dockBtn = document.createElement("button");
+      dockBtn.className = "dock-step" + (idx === 0 ? " active" : "");
+      dockBtn.dataset.sceneId = scene.id;
+      dockBtn.textContent = `${idx + 1}. ${scene.shortTitle}`;
+      dockBtn.addEventListener("click", () => switchScene(scene.id));
+      dockEl.appendChild(dockBtn);
+    });
+
+    // Render Costing Tab
+    const costingEl = document.getElementById("tab-costing");
+    const totalAmount = data.costing.reduce((acc, c) => acc + c.amount, 0);
+    const perPax = Math.round(totalAmount / data.meta.pax);
+    costingEl.innerHTML = `
+      ${data.costing.map(c => `
+        <div class="cost-card">
+          <div>
+            <div class="cost-item">${c.item}</div>
+            <div class="cost-unit">${c.unit}</div>
+          </div>
+          <div class="cost-amt">${formatINR(c.amount)}</div>
+        </div>
+      `).join("")}
+      <div class="cost-total-box">
+        <div class="cost-total-row">
+          <span>Estimated Total (${data.meta.pax} Pax)</span>
+          <span class="big">${formatINR(totalAmount)}</span>
+        </div>
+        <div class="cost-per-pax">≈ ${formatINR(perPax)} per delegate (excl. GST) · Valid for ${data.meta.dates}</div>
+      </div>
+    `;
+
+    // Render LLM JSON Tab
+    document.getElementById("jsonPreview").textContent = JSON.stringify(data, null, 2);
+
+    // Tab Switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Custom Hotspot Factory for Pannellum
+    function createCustomHotspot(hotSpotDiv, args) {
+      hotSpotDiv.classList.add("custom-hotspot");
+      if (args.type === "scene") {
+        hotSpotDiv.classList.add("portal");
+        hotSpotDiv.innerHTML = `➔<div class="hotspot-tooltip"><strong>${args.title}</strong>${args.text}</div>`;
+      } else {
+        hotSpotDiv.innerHTML = `i<div class="hotspot-tooltip"><strong>${args.title}</strong>${args.text}</div>`;
+      }
+    }
+
+    // Build Pannellum Config from LLM JSON
+    function buildPannellumViewer(startSceneId) {
+      const pannellumScenes = {};
+      data.scenes.forEach(scene => {
+        pannellumScenes[scene.id] = {
+          type: "equirectangular",
+          panorama: useRealPhotos ? scene.panorama : scene.aiPanorama,
+          pitch: scene.initialView.pitch,
+          yaw: scene.initialView.yaw,
+          hfov: scene.initialView.hfov,
+          hotSpots: scene.hotspots.map(hs => ({
+            pitch: hs.pitch,
+            yaw: hs.yaw,
+            createTooltipFunc: createCustomHotspot,
+            createTooltipArgs: hs,
+            clickHandlerFunc: hs.type === "scene" ? () => switchScene(hs.targetScene) : undefined
+          }))
+        };
+      });
+
+      if (viewer) viewer.destroy();
+      viewer = pannellum.viewer("panorama", {
+        default: {
+          firstScene: startSceneId || data.scenes[0].id,
+          sceneFadeDuration: 900,
+          autoLoad: true,
+          autoRotate: autoRotateEnabled ? -2.2 : 0,
+          compass: false,
+          showControls: true
+        },
+        scenes: pannellumScenes
+      });
+      viewer.on("scenechange", (sceneId) => updateActiveUI(sceneId));
+    }
+
+    buildPannellumViewer(data.scenes[0].id);
+
+    // Toggle Real 360° DSLR Photos vs AI Generated Scenes
+    const modeToggleBtn = document.getElementById("modeToggleBtn");
+    modeToggleBtn.addEventListener("click", () => {
+      useRealPhotos = !useRealPhotos;
+      modeToggleBtn.textContent = useRealPhotos ? "📷 Real 360° Photo" : "✨ AI Scene";
+      modeToggleBtn.classList.toggle("active", useRealPhotos);
+      buildPannellumViewer(currentSceneId);
+      showToast(useRealPhotos ? "Switched to Real 4K 360° Camera Photos" : "Switched to AI-Generated 360° Scenes");
+    });
+
+    // Sync UI when scene changes
+    function updateActiveUI(sceneId) {
+      currentSceneId = sceneId;
+      const scene = data.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+
+      document.getElementById("hudDay").textContent = scene.dayLabel;
+      document.getElementById("hudTitle").textContent = scene.shortTitle;
+      document.getElementById("hudCap").textContent = scene.capacity;
+
+      document.querySelectorAll(".scene-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.sceneId === sceneId);
+      });
+      document.querySelectorAll(".dock-step").forEach(b => {
+        b.classList.toggle("active", b.dataset.sceneId === sceneId);
+      });
+    }
+
+    function switchScene(sceneId) {
+      if (sceneId === currentSceneId) return;
+      viewer.loadScene(sceneId);
+      updateActiveUI(sceneId);
+    }
+
+    // Auto-Rotate Toggle
+    const autoRotateBtn = document.getElementById("autoRotateBtn");
+    autoRotateBtn.addEventListener("click", () => {
+      autoRotateEnabled = !autoRotateEnabled;
+      autoRotateBtn.classList.toggle("active", autoRotateEnabled);
+      if (autoRotateEnabled) {
+        viewer.startAutoRotate(-2.2);
+      } else {
+        viewer.stopAutoRotate();
+      }
+    });
+
+    // Guided Auto-Tour Button
+    const guidedBtn = document.getElementById("guidedTourBtn");
+    guidedBtn.addEventListener("click", () => {
+      if (guidedTourTimer) {
+        clearInterval(guidedTourTimer);
+        guidedTourTimer = null;
+        guidedBtn.textContent = "▶ Auto Tour";
+        showToast("Auto-Tour paused");
+        return;
+      }
+      guidedBtn.textContent = "⏸ Stop Tour";
+      showToast("Guided VR Pitch Tour started (switches every 8s)");
+      guidedTourTimer = setInterval(() => {
+        const idx = data.scenes.findIndex(s => s.id === currentSceneId);
+        const nextIdx = (idx + 1) % data.scenes.length;
+        switchScene(data.scenes[nextIdx].id);
+      }, 8000);
+    });
+
+    // WebXR Headset Mode (A-Frame)
+    const webxrOverlay = document.getElementById("webxrOverlay");
+    const aframeMount = document.getElementById("aframeMount");
+
+    document.getElementById("enterWebXRBtn").addEventListener("click", () => {
+      const scene = data.scenes.find(s => s.id === currentSceneId);
+      aframeMount.innerHTML = `
+        <a-scene embedded vr-mode-ui="enabled: true">
+          <a-sky src="${scene.panorama}" rotation="0 -90 0"></a-sky>
+          <a-text value="${scene.dayLabel} - ${scene.shortTitle}" position="0 2.2 -3.2" align="center" color="#f5b942" width="6"></a-text>
+        </a-scene>
+      `;
+      webxrOverlay.classList.add("open");
+    });
+
+    document.getElementById("closeWebXRBtn").addEventListener("click", () => {
+      webxrOverlay.classList.remove("open");
+      aframeMount.innerHTML = "";
+    });
+
+    // Approve Proposal Button
+    document.getElementById("approveBtn").addEventListener("click", () => {
+      showToast("✓ Proposal Approved! Confirmation sent to MICE Operations team.");
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+  </script>
+</body>
+</html>
