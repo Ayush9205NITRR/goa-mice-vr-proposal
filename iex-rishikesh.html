@@ -593,8 +593,9 @@
           <p id="vrDesc">Click any time block on the left to preview that moment of the IEX Rishikesh offsite in 360°.</p>
         </div>
         <div class="vr-resort-pill">
-          <small>Selected Property</small>
+          <small>Selected Property · 360° View</small>
           <strong id="vrResortName">Avenue 18 · Rishikesh</strong>
+          <a id="vrMapsLink" href="https://www.google.com/maps/search/?api=1&query=Avenue+18+Rishikesh" target="_blank" rel="noopener" style="display:block;font-size:11px;color:#f59e0b;text-decoration:none;margin-top:4px;font-weight:600;">📍 Actual Resort on Google Maps ↗</a>
         </div>
       </div>
       <div id="vrViewer"></div>
@@ -618,47 +619,49 @@
           { time: "7:00 PM", title: "Snacks & Liquor Service", exp: "2 Veg + 2 Non-Veg Snacks, Soda/Soft Drinks & Licensed Bar Setup", meal: "2+2 Snacks & Bar", scene: "gala" },
           { time: "8:00 PM", title: "Gala Dinner & DJ Night", exp: "Property DJ + Theme Decor & Props", meal: "", scene: "gala" },
           { time: "9:00 PM", title: "Gala Buffet Dinner at the Property", exp: "Full multi-cuisine gala dinner spread", meal: "Dinner", scene: "gala" },
-          { time: "10:00 PM", title: "Bonfire & Acoustic Chill", exp: "2 dedicated bonfire setups under the winter sky", meal: "", scene: "gala" },
-          { time: "11:00 PM", title: "Overnight Stay", exp: "Rest & unwind at the resort", meal: "", scene: "gala" }
+          { time: "10:00 PM", title: "Bonfire & Acoustic Chill", exp: "2 dedicated bonfire setups under the winter sky", meal: "", scene: "bonfire" },
+          { time: "11:00 PM", title: "Overnight Stay", exp: "Rest & unwind at the resort", meal: "", scene: "bonfire" }
         ]
       },
       {
         dayHeader: "DAY 2 · Saturday, 19th Dec 2026",
         blocks: [
-          { time: "7:30 AM", title: "Morning Breakfast at the Property", exp: "Fresh morning buffet overlooking the hills/terrace", meal: "Breakfast", scene: "morning" },
-          { time: "8:00 AM", title: "Express Check-out", exp: "Luggage loading & checkout coordination by Enout team", meal: "", scene: "morning" },
-          { time: "9:00 AM", title: "Rishikesh Local Sightseeing (On Foot)", exp: "Parmarth Niketan, Ganga Ghat, Ram Jhula, Beatles Ashram & local shops", meal: "", scene: "morning" },
-          { time: "11:30 AM", title: "Transfer Back to Delhi NCR", exp: "Scenic drive back with travel refreshments & water", meal: "", scene: "morning" },
-          { time: "2:00 PM", title: "Enroute Lunch & Delhi Drop", exp: "Mix veg, paneer, dal, breads, raita, salad & sweet dish", meal: "Lunch", scene: "morning" }
+          { time: "7:30 AM", title: "Morning Breakfast at the Property", exp: "Fresh morning buffet overlooking the hills/terrace", meal: "Breakfast", scene: "arrival" },
+          { time: "8:00 AM", title: "Express Check-out", exp: "Luggage loading & checkout coordination by Enout team", meal: "", scene: "arrival" },
+          { time: "9:00 AM", title: "Rishikesh Local Sightseeing (On Foot)", exp: "Parmarth Niketan, Ganga Ghat, Ram Jhula, Beatles Ashram & local shops", meal: "", scene: "sightseeing" },
+          { time: "11:30 AM", title: "Transfer Back to Delhi NCR", exp: "Scenic drive back with travel refreshments & water", meal: "", scene: "sightseeing" },
+          { time: "2:00 PM", title: "Enroute Lunch & Delhi Drop", exp: "Mix veg, paneer, dal, breads, raita, salad & sweet dish", meal: "Lunch", scene: "sightseeing" }
         ]
       }
     ];
 
-    const VR_SCENES = {
-      arrival: {
-        panorama: "assets/real_day1_sundowner.jpg",
-        hotspot: "Welcome Ceremony, Resort Check-in & Outdoor Deck"
-      },
+    const SHARED_SCENES = {
       teambuilding: {
         panorama: "assets/real_day2_conference.jpg",
         hotspot: "Conference Hall & Team Building Hub (Human Roller Coaster, Bridge Build)"
       },
       gala: {
         panorama: "assets/real_day2_gala.jpg",
-        hotspot: "Gala Night, DJ, 2+2 Snacks, Licensed Bar & Bonfire"
+        hotspot: "Gala Night, DJ, 2+2 Snacks & Licensed Bar Setup"
       },
-      morning: {
-        panorama: "assets/real_day3_terrace.jpg",
-        hotspot: "Day 2 Morning Breakfast Terrace & Rishikesh Sightseeing Departure"
+      bonfire: {
+        panorama: "assets/rishikesh_bonfire.jpg",
+        hotspot: "10:00 PM Winter Bonfire & Cozy Evening Lounge (2 Bonfire Setups)"
+      },
+      sightseeing: {
+        panorama: "assets/rishikesh_sightseeing.jpg",
+        hotspot: "Day 2 Morning Walk — Parmarth Niketan, Ganga Ghat, Ram Jhula & Beatles Ashram"
       }
     };
 
-    // Exact 5 Properties from Excel Sheets
+    // Exact 5 Properties from Excel Sheets (each with its own unique 360° property view)
     const RESORTS = [
       {
         id: "avenue18",
         name: "Avenue 18",
         badge: "Best Value",
+        heroPanorama: "assets/rishikesh_avenue18.jpg",
+        mapsQuery: "Avenue+18+Resort+Rishikesh",
         transport: "5 × 20-Seater Tempo Travellers",
         hall: "4,000 sq ft Terrace Hall (₹15,000)",
         hotelGst: 0.05,
@@ -682,6 +685,8 @@
         id: "dls",
         name: "DLS Divine",
         badge: "Compact Value",
+        heroPanorama: "assets/rishikesh_dls.jpg",
+        mapsQuery: "DLS+Divine+Resort+Rishikesh",
         transport: "5 × 20-Seater Tempo Travellers",
         hall: "2,500 sq ft Hall (₹15,000)",
         hotelGst: 0.18,
@@ -705,6 +710,8 @@
         id: "grandshiva",
         name: "The Grand Shiva Resort",
         badge: "Free 3000ft Hall",
+        heroPanorama: "assets/rishikesh_grandshiva.jpg",
+        mapsQuery: "The+Grand+Shiva+Resort+and+Spa+Rishikesh",
         transport: "4 × 27-Seater AC Tata Buses",
         hall: "3,000 sq ft Hall (Complimentary)",
         hotelGst: 0.05,
@@ -728,6 +735,8 @@
         id: "justa",
         name: "Justa Rishikesh",
         badge: "Premium",
+        heroPanorama: "assets/rishikesh_justa.jpg",
+        mapsQuery: "juSTa+Rasa+Retreat+and+Spa+Rishikesh",
         transport: "5 × 20-Seater Tempo Travellers",
         hall: "3,300 sq ft Hall (Complimentary)",
         hotelGst: 0.18,
@@ -751,6 +760,8 @@
         id: "orchid",
         name: "The Orchid Rishivan",
         badge: "Ultra Luxury",
+        heroPanorama: "assets/rishikesh_orchid.jpg",
+        mapsQuery: "The+Orchid+Rishivan+Rishikesh",
         transport: "5 × Tempo Travellers + Last-750m Shuttle",
         hall: "Restaurant Converted Hall (Free)",
         hotelGst: 0.18,
@@ -845,6 +856,7 @@
       document.getElementById("topResortLabel").textContent = `${r.name} · Incl. GST`;
       document.getElementById("topTotalPrice").textContent = `${fmt(t.grandTotal)} (${fmt(t.perPax)}/pax)`;
       document.getElementById("vrResortName").textContent = `${r.name} · Rishikesh`;
+      document.getElementById("vrMapsLink").href = `https://www.google.com/maps/search/?api=1&query=${r.mapsQuery}`;
 
       const addons = r.items.filter(i => i.addonKey);
       const el = document.getElementById("pane-costing");
@@ -934,9 +946,15 @@
 
     window.selectResort = function(id) {
       activeResortId = id;
+      const r = RESORTS.find(x => x.id === id);
       renderResortStrip();
       renderCosting();
       renderCompare();
+      // Immediately jump 360° viewer to this resort's unique property view
+      document.getElementById("vrTimeTag").textContent = `${r.name} · Property 360°`;
+      document.getElementById("vrTitle").textContent = `${r.name} — ${r.hall}`;
+      document.getElementById("vrDesc").textContent = `Transport: ${r.transport} · 48 Rooms (6 Single + 42 Double, AP Plan)`;
+      if (viewer) viewer.loadScene("resort_" + r.id);
     };
 
     window.toggleAddon = function(key) {
@@ -951,7 +969,8 @@
       document.getElementById("vrTimeTag").textContent = timeTag;
       document.getElementById("vrTitle").textContent = title;
       document.getElementById("vrDesc").textContent = desc || "Interactive 360° preview of this offsite time block.";
-      if (viewer) viewer.loadScene(sceneKey);
+      const targetScene = sceneKey === "arrival" ? ("resort_" + activeResortId) : sceneKey;
+      if (viewer) viewer.loadScene(targetScene);
     };
 
     // Tabs
@@ -970,9 +989,17 @@
       alert(`Venue Locked: ${r.name}\nTotal (Incl. GST): ${fmt(t.grandTotal)} (${fmt(t.perPax)}/pax for 90 Pax)\nEnout Operations team notified!`);
     });
 
-    // Init Pannellum
+    // Init Pannellum with 5 unique resort scenes + 4 distinct activity scenes
     const pScenes = {};
-    Object.entries(VR_SCENES).forEach(([k, v]) => {
+    RESORTS.forEach(r => {
+      pScenes["resort_" + r.id] = {
+        type: "equirectangular",
+        panorama: r.heroPanorama,
+        hfov: 105,
+        hotSpots: [{ pitch: -4, yaw: 12, type: "info", text: `${r.name} · ${r.hall} · ${r.transport}` }]
+      };
+    });
+    Object.entries(SHARED_SCENES).forEach(([k, v]) => {
       pScenes[k] = {
         type: "equirectangular",
         panorama: v.panorama,
@@ -982,7 +1009,7 @@
     });
 
     viewer = pannellum.viewer("vrViewer", {
-      default: { firstScene: "arrival", sceneFadeDuration: 700, autoLoad: true, autoRotate: -2 },
+      default: { firstScene: "resort_" + activeResortId, sceneFadeDuration: 700, autoLoad: true, autoRotate: -2 },
       scenes: pScenes
     });
 
